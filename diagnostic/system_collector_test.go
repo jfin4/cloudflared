@@ -157,6 +157,19 @@ func TestParseUnameOutput(t *testing.T) {
 			expectedErr: false,
 		},
 		{
+			name:   "openbsd machine",
+			output: "OpenBSD puffy.example.com 8.0 GENERIC.MP#123 amd64",
+			os:     "openbsd",
+			expected: &diagnostic.OsInfo{
+				Architecture: "amd64",
+				Name:         "puffy.example.com",
+				OsSystem:     "OpenBSD",
+				OsRelease:    "GENERIC.MP#123",
+				OsVersion:    "8.0",
+			},
+			expectedErr: false,
+		},
+		{
 			name:        "not enough fields",
 			output:      "Linux ",
 			os:          "linux",

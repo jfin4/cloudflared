@@ -11,6 +11,9 @@ import (
 	"github.com/cloudflare/cloudflared/cmd/cloudflared/cliutil"
 )
 
+// OS-specific function for token file creation, required by common_service.go
+var createTokenFile = createTokenFileUnix
+
 func runApp(app *cli.App, graceShutdownC chan struct{}) {
 	app.Commands = append(app.Commands, &cli.Command{
 		Name:  "service",

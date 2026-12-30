@@ -25,6 +25,7 @@ const (
 	DefaultCheckUpdateFreq        = time.Hour * 24
 	noUpdateInShellMessage        = "cloudflared will not automatically update when run from the shell. To enable auto-updates, run cloudflared as a service: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configure-tunnels/local-management/as-a-service/"
 	noUpdateOnWindowsMessage      = "cloudflared will not automatically update on Windows systems."
+	noUpdateOnOpenBSDMessage      = "cloudflared will not automatically update on OpenBSD: no official binaries are published for it. Rebuild from source to update."
 	noUpdateManagedPackageMessage = "cloudflared will not automatically update if installed by a package manager."
 	isManagedInstallFile          = ".installedFromPackageManager"
 	UpdateURL                     = "https://update.argotunnel.com"
@@ -143,6 +144,11 @@ func Update(c *cli.Context) error {
 			packageManagerName = BuiltForPackageManager
 		}
 		log.Error().Msg(fmt.Sprintf("cloudflared was installed by %s. Please update using the same method.", packageManagerName))
+		return nil
+	}
+
+	if runtime.GOOS == "openbsd" {
+		log.Error().Msg(noUpdateOnOpenBSDMessage)
 		return nil
 	}
 
@@ -278,6 +284,11 @@ func isAutoupdateEnabled(log *zerolog.Logger, updateDisabled bool, updateFreq ti
 func supportAutoUpdate(log *zerolog.Logger) bool {
 	if runtime.GOOS == "windows" {
 		log.Info().Msg(noUpdateOnWindowsMessage)
+		return false
+	}
+
+	if runtime.GOOS == "openbsd" {
+		log.Info().Msg(noUpdateOnOpenBSDMessage)
 		return false
 	}
 

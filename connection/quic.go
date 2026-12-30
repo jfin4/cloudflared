@@ -51,7 +51,8 @@ func createUDPConnForConnIndex(connIndex uint8, localIP net.IP, edgeIP netip.Add
 	listenNetwork := "udp"
 	// https://github.com/quic-go/quic-go/issues/3793 DF bit cannot be set for dual stack listener ("udp") on macOS,
 	// to set the DF bit properly, the network string needs to be specific to the IP family.
-	if runtime.GOOS == "darwin" {
+	// OpenBSD has no dual stack sockets at all: "udp" yields an IPv4 socket, which cannot reach an IPv6 edge address.
+	if runtime.GOOS == "darwin" || runtime.GOOS == "openbsd" {
 		if edgeIP.Addr().Is4() {
 			listenNetwork = "udp4"
 		} else {

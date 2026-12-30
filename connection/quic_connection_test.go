@@ -1135,6 +1135,29 @@ func testCreateUDPConnReuseSourcePortForEdgeIP(t *testing.T, edgeIP netip.AddrPo
 	require.NotEqual(t, initialPort, getPortFunc(conn))
 }
 
+// TestCreateUDPConnMatchesEdgeIPFamily tests that the socket can send to an edge address of either IP family.
+func TestCreateUDPConnMatchesEdgeIPFamily(t *testing.T) {
+	t.Parallel()
+	logger := zerolog.Nop()
+
+	for _, loopback := range []string{"127.0.0.1:0", "[::1]:0"} {
+		edge, err := net.ListenUDP("udp", net.UDPAddrFromAddrPort(netip.MustParseAddrPort(loopback)))
+		if err != nil {
+			t.Logf("skipping %s: %v", loopback, err)
+			continue
+		}
+		edgeAddr := edge.LocalAddr().(*net.UDPAddr)
+
+		conn, err := createUDPConnForConnIndex(0, nil, edgeAddr.AddrPort(), dialopts.DialOpts{SkipPortReuse: true}, &logger)
+		require.NoError(t, err)
+		_, err = conn.WriteToUDP([]byte("x"), edgeAddr)
+		require.NoError(t, err)
+
+		_ = conn.Close()
+		_ = edge.Close()
+	}
+}
+
 // TestSkipPortReuse tests that skipPortReuse uses a random ephemeral port for each dial.
 func TestSkipPortReuse(t *testing.T) {
 	t.Parallel()

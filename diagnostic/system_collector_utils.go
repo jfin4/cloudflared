@@ -130,17 +130,24 @@ func ParseUnameOutput(output string, system string) (*OsInfo, error) {
 		osReleaseStartField        = 3
 		osInformationFieldsMinimum = 6
 		darwin                     = "darwin"
+		openbsd                    = "openbsd"
 	)
 
 	architectureOffset := 2
-	if system == darwin {
+	fieldsMinimum := osInformationFieldsMinimum
+	switch system {
+	case darwin:
 		architectureOffset = 1
+	case openbsd:
+		// e.g. "OpenBSD host 8.0 GENERIC.MP#1 amd64"
+		architectureOffset = 1
+		fieldsMinimum = 5
 	}
 
 	fields := strings.Fields(output)
-	if len(fields) < osInformationFieldsMinimum {
+	if len(fields) < fieldsMinimum {
 		return nil, fmt.Errorf("expected system information to have %d fields got %d: %w",
-			osInformationFieldsMinimum, len(fields), ErrInsuficientFields,
+			fieldsMinimum, len(fields), ErrInsuficientFields,
 		)
 	}
 

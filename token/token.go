@@ -251,7 +251,7 @@ func newSelfLockContent() (lockContent, error) {
 	if err != nil {
 		return lockContent{}, fmt.Errorf("failed to look up own process: %w", err)
 	}
-	ct, err := p.CreateTime()
+	ct, err := processStartTime(p)
 	if err != nil {
 		return lockContent{}, fmt.Errorf("failed to get own start time: %w", err)
 	}
@@ -293,7 +293,7 @@ func isLockFileStale(path string) (bool, lockContent, error) {
 	// On Windows and macOS it can fail for processes owned by a different user,
 	// but cloudflared instances sharing a lock file are always running as the
 	// same user (the lock directory is derived from ~ via go-homedir).
-	ct, err := p.CreateTime()
+	ct, err := processStartTime(p)
 	if err != nil {
 		return true, content, nil // cannot query process (treat as stale)
 	}
