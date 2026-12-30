@@ -1,0 +1,17 @@
+#!/bin/ksh
+#
+# rc.d(8) script for cloudflared. Install as /etc/rc.d/cloudflared, mode 0555.
+
+daemon="/usr/local/bin/cloudflared"
+daemon_flags="tunnel --no-autoupdate run --token-file /etc/cloudflared/token"
+daemon_user="_cloudflared"
+daemon_logger="daemon.info"
+# Shutdown waits up to 30s (--grace-period) for in-flight requests.
+daemon_timeout="35"
+
+. /etc/rc.d/rc.subr
+
+rc_bg=YES
+rc_reload=NO
+
+rc_cmd $1
